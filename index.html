@@ -1,0 +1,72 @@
+const act = document.createElement("div");
+    act.className = "row-actions";
+    const wa = document.createElement("button");
+    wa.className = "btn-wa";
+    wa.textContent = t.wa;
+    wa.onclick = () => {
+      const now = Date.now();
+      r.notifiedAt = now;
+      save();
+      render();
+      const up = r.amps > 0 ? Math.round((r.bill - (r.oldDebt || 0)) / r.amps) : cp;
+      openWhatsApp(r.phone, t.msgBill(r, up, getCutDate(now)));
+    };
+    act.appendChild(wa);
+    if (ov) {
+      const cut = document.createElement("button");
+      cut.className = "btn-cut";
+      cut.textContent = t.cutBtn;
+      cut.onclick = () => openWhatsApp(r.phone, t.msgCut(r));
+      act.appendChild(cut);
+    }
+    const paid = document.createElement("button");
+    paid.className = "btn-paid";
+    paid.textContent = t.paid;
+    paid.onclick = () => {
+      records.splice(idx, 1);
+      save();
+      render();
+    };
+    act.appendChild(paid);
+    div.appendChild(act);
+    box.appendChild(div);
+  });
+  $("total").textContent = `${t.tot}: ${sum.toLocaleString()} ${t.cur}`;
+}
+$("lang").onchange = e => {
+  lang = e.target.value;
+  localStorage.setItem("zakho_gen_lang", lang);
+  applyLang();
+};
+$("search").oninput = render;
+$("btnAdd").onclick = () => {
+  const name = $("name").value.trim();
+  const phone = $("phone").value.trim();
+  const breaker = $("breaker").value.trim();
+  const amps = Number($("amps").value);
+  const price = cleanMoney($("price").value);
+  const debt = cleanMoney($("debt").value);
+  if (!name || !(amps > 0) || !(price > 0)) return alert(T[lang].err);
+  records.push({ name, phone, breaker, amps, oldDebt: debt, bill: (amps * price) + debt, notifiedAt: null });
+  save();
+  $("name").value = "";
+  $("phone").value = "";
+  $("breaker").value = "";
+  $("amps").value = "";
+  $("debt").value = "0";
+  render();
+};
+$("btnUpdate").onclick = () => {
+  const price = cleanMoney($("price").value);
+  if (!(price > 0)) return alert(T[lang].err);
+  records.forEach(r => {
+    r.bill = (r.amps * price) + (r.oldDebt || 0);
+    r.notifiedAt = null;
+  });
+  save();
+  render();
+};
+applyLang();
+</script>
+</body>
+</html>
