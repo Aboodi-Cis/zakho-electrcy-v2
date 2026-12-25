@@ -111,3 +111,35 @@ div.className=ov?"item overdue":"item";div.textContent=txt;
 if(ov){const bg=document.createElement("div");bg.className="badge-warn";bg.textContent=t.ov;div.appendChild(bg);}
 const act=document.createElement("div");act.className="row-actions";
 const ed=document.createElement("button");ed.className="btn-edit";ed.textContent=t.edit;
+ed.onclick=()=>{editIdx=i;$("name").value=r.name||"";$("phone").value=r.phone||"";$("breaker").value=r.breaker||"";$("amps").value=r.amps;$("price").value=unitOf(r,cp);$("debt").value=r.oldDebt||0;$("btnAdd").textContent=t.saveEdit;$("btnCancel").style.display="block";window.scrollTo({top:0,behavior:"smooth"});};
+const wa=document.createElement("button");wa.className="btn-wa";wa.textContent=t.wa;
+wa.onclick=()=>{const now=Date.now();r.notifiedAt=now;save();openWA(r.phone,t.bill(r,unitOf(r,cp),new Date(now+432e6).toLocaleDateString("en-GB")));};
+act.append(ed,wa);
+if(ov){const cut=document.createElement("button");cut.className="btn-cut";cut.textContent=t.cut;cut.onclick=()=>openWA(r.phone,t.cutMsg(r));act.appendChild(cut);}
+const paid=document.createElement("button");paid.className="btn-paid";paid.textContent=t.paid;
+paid.onclick=()=>{if(editIdx===i)resetForm();else if(editIdx>i)editIdx--;records.splice(i,1);save();render();};
+act.appendChild(paid);div.appendChild(act);box.appendChild(div);
+});
+$("total").textContent=`${t.tot}: ${sum.toLocaleString()} ${t.cur}`;
+}
+$("lang").onchange=e=>{lang=e.target.value;localStorage.setItem("zakho_gen_lang",lang);applyLang();};
+$("search").oninput=render;
+$("btnCancel").onclick=resetForm;
+$("btnAdd").onclick=()=>{
+const name=$("name").value.trim(),phone=$("phone").value.trim(),breaker=$("breaker").value.trim(),amps=Number($("amps").value),price=clean($("price").value),debt=clean($("debt").value);
+if(!name||!(amps>0)||!(price>0))return alert(T[lang].err);
+const prev=editIdx>=0?records[editIdx].notifiedAt||null:null;
+const rec={name,phone,breaker,amps,oldDebt:debt,bill:(amps*price)+debt,notifiedAt:prev};
+if(editIdx>=0)records[editIdx]=rec;else records.push(rec);
+save();resetForm();render();
+};
+$("btnUpdate").onclick=()=>{
+const price=clean($("price").value);
+if(!(price>0))return alert(T[lang].err);
+records.forEach(r=>{r.bill=(r.amps*price)+(r.oldDebt||0);r.notifiedAt=null;});
+save();render();
+};
+applyLang();
+</script>
+</body>
+</html>
